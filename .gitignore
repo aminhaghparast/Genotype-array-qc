@@ -1,0 +1,52 @@
+# genotype data
+*.bed
+*.bim
+*.fam
+*.hh
+*.nosex
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+*.gtc
+*.idat
+# KING and PLINK result files
+*.kin
+*.kin0
+*.imiss
+*.lmiss
+*.het
+*.hom
+*.hom.indiv
+*.hom.summary
+*.frq
+*.hwe
+*.eigenvec
+*.eigenval
+*.mendel
+*.imendel
+*.lmendel
+*.fmendel
+*.missnp
+*.log
+# participant-level files (real IDs, family structure, per-sample decisions): keep these on the cluster only
+pedigree_info*.txt
+sample_renaming*.txt
+samples_to_exclude*.txt
+relabel*.txt
+DECISIONS*.tsv
+map.tsv
+names.txt
+*_pedigree_*.txt
+*_samples.tsv
+*_renaming.txt
+*_twins.txt
+*_filled_links.txt
+*_already_in_old.txt
+*_validation_diffs.txt
+*_parent_sex_conflicts.txt
+# local config copies and generated section scripts
+config.local.sh
+01_sec_*.sh
+logs_*.out
+# but keep the fake-ID examples
+!templates/*.example.*

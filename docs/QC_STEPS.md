@@ -71,6 +71,19 @@ Per chromosome (1–22 and the pseudo-autosomal region as `XY`, chromosome code 
 
 See [IMPUTATION.md](IMPUTATION.md).
 
+## Step 06: post-imputation filtering
+
+Variants only; **no sample is removed**. The recipe is the one used for the earlier imputed batches (`filter_genotypes.sh`, D. Zhernakova), run per chromosome on the imputed VCFs:
+
+- `R2 > 0.4` (`PIQC_R2_MIN`): Minimac's estimate of the imputation accuracy (about the variance of the imputed dosages relative to the variance expected from the allele frequency). Close to 0 means the genotype is a guess based on the allele frequency alone.
+- `MAF > 0.05` (`PIQC_MAF_MIN`): rare variants are imputed less reliably and carry little power at a few thousand samples.
+- `HWE p > 1e-4` (`PIQC_HWE_P`): strong departures from Hardy–Weinberg point to genotyping or imputation errors. plink2 tests founders only; the pedigree is added after the filtering, so every sample counts as a founder here, as in the earlier batches.
+- missingness below 5% (`PIQC_GENO_MAX`): a safety net; imputed data are nearly complete.
+
+The genotypes are read as hard calls (the `GT` field); dosages are not kept in the PLINK files and stay in the VCFs. After the merge, parents and sex are added with `--update-parents` and `--update-sex` from the pedigree with family ID 0 (the imputed VCF samples also get family ID 0).
+
+The thresholds have their own names (`PIQC_*`) in `config.sh`. In the first LL-NEXT run the script read `HWE_P`, which `config.sh` already uses for the QC of the array data (1e-6), so the filter ran with 1e-6 instead of 1e-4 until it was noticed from the plink2 log. Check the options that plink2 prints in the log (`--hwe`, `--maf`, `--geno`, `--extract-if-info`) after every run.
+
 ## What changed compared with the original scripts
 
 - All paths and thresholds moved to `config.sh`; no personal paths.
@@ -78,4 +91,5 @@ See [IMPUTATION.md](IMPUTATION.md).
 - Inconsistencies fixed: `plink2 --vcf` called on a PLINK prefix (now `--bfile`); chromosome 23/25 file names after `--split-par`; an undefined `${chr}` in the pass-2 HWE block; a relative `cp` of the call-rate sample file; the pass-2 heterozygosity script now takes the QC folder as an argument.
 - New: the restriction to markers present in every batch (step 03), and the HLA put-back (step 03).
 - Personal library paths removed from the R scripts.
+- Step 06 is the post-imputation filtering of the earlier `filter_genotypes.sh` turned into a parametrised script (one chromosome per job plus a merge). The hardcoded `sed` list that renamed duplicate sample IDs was left out: it was specific to batches 1+2.
 - In this repository version: the config lookup uses the script's own folder (or `QC_CONFIG`); the HLA window in step 01 now comes from `HLA_FROM`/`HLA_TO` (same values as before); `egrep` became `grep -E`; step 05 and `stage_reference.sh` read their paths from the config. The QC logic itself was not changed.

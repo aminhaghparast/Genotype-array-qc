@@ -21,5 +21,12 @@ Things that are not known or not done, so nobody has to find out the hard way.
 - `sub_sample_duplicates.R` (intentional technical duplicates) was not used in the batch 3 run and is untested; it contains a reference to a column (`PSEUDOID`) that its input does not have.
 - The multiallelic-site handling drops both rows of a duplicated `chr:pos` ID. This is a simplification, not a recovery of those sites.
 
+## Post-imputation filtering (step 06)
+- The thresholds (R2 > 0.4, MAF > 0.05, HWE 1e-4, missingness 5%) are the recipe of the earlier batches. They have not been reviewed for the larger sample set, and the group's choice may differ.
+- The PLINK set contains hard calls only; analyses that need dosages must use the VCFs.
+- HWE is tested before the pedigree is added, so related samples are included in the test.
+- Repeat samples of the same person keep their suffix IDs (for example `_1`, `_2`, `_M3`, `_b3`) in the final set, and the pedigree refers to them in the same way. They were not renamed to the base ID: for some of them the pedigree uses the suffix ID, so renaming only the sample would break parent links. A mapping to the base ID has to be made for downstream analyses.
+- The step has been run once, on LL-NEXT, and was only tested with stand-in tools outside that run.
+
 ## Sample decisions
 Decisions on swapped or wrong samples are made by hand and depend on the data at hand. If a decision is changed later (a removed sample turns out to be correct), the final set and the imputation have to be redone. Keeping a doubtful sample flagged is cheaper than adding it back.

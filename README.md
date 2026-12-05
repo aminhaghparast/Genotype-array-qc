@@ -8,7 +8,7 @@ The QC logic follows the scripts that were used for batches 1 and 2 (`run_genoty
 `run_genotypeQC_iteration2.sh`, D. Zhernakova). The R helpers in `scripts/` carry the initials EL and RAG in their headers.
 What was changed compared with those scripts is listed in [docs/QC_STEPS.md](docs/QC_STEPS.md).
 
-**Status.** The pipeline has been run on the cluster for LL-NEXT batch 3 and merged with batches 1+2
+**Status.** Steps 00–06 have been run on the cluster for LL-NEXT batch 3, merged with batches 1+2 and imputed together
 ([docs/EXAMPLE_RUN_batch3.md](docs/EXAMPLE_RUN_batch3.md)). It has not been run on any other cohort or cluster. Known gaps are in
 [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
@@ -30,6 +30,10 @@ What was changed compared with those scripts is listed in [docs/QC_STEPS.md](doc
               04 PCA (ancestry flags, removes nothing)
                               |
               05 prepare input for imputation (eQTLGenImpute)
+                              |
+                   imputation (eQTLGenImpute, one Slurm job)
+                              |
+              06 post-imputation filtering (R2, MAF, HWE) -> PLINK set
 ```
 
 ## Steps
@@ -44,6 +48,7 @@ What was changed compared with those scripts is listed in [docs/QC_STEPS.md](doc
 | 3 | `03_pass2_merged.sh` | applies the decisions, puts the HLA region back, second QC round on all batches, Mendel errors, founder HWE | |
 | 4 | `04_pca.sh` | PCA against 1000 Genomes; flags non-European samples and outliers, removes none | |
 | 5 | `05_prepare_imputation_input.sh` | builds the input folder for the eQTLGenImpute pipeline; does not submit | review `submit.sh`, then submit |
+| 6 | `06_post_imputation_qc.sh` | after imputation: keeps variants with R2 > 0.4, MAF > 0.05, HWE p > 1e-4, missingness < 5% (per chromosome), merges them into one PLINK set and adds parents and sex; removes no sample | check the counts; thresholds to be agreed in your group |
 
 What each step does, with thresholds and the reason for each filter: [docs/QC_STEPS.md](docs/QC_STEPS.md).
 How the imputation input is used: [docs/IMPUTATION.md](docs/IMPUTATION.md).
@@ -56,7 +61,7 @@ How the imputation input is used: [docs/IMPUTATION.md](docs/IMPUTATION.md).
 2. **Make your config.** For LL-NEXT on the UMCG cluster: `cp config.llnext_nibbler.sh config.sh`. For anything else: edit
    `config.sh` and replace every `CHANGE_ME`; the scripts stop if one is left. Everything that differs between batches,
    clusters or users is in this one file, including the QC thresholds.
-3. **Run the steps in order.** On Slurm, submit steps 01–05 like this:
+3. **Run the steps in order.** On Slurm, submit steps 01–05 like this (step 06 is shown in its own header):
    ```
    sbatch --job-name=qc_pass2 --time=12:00:00 --mem=32G --cpus-per-task=8 --output=logs_%x_%j.out \
           --wrap="bash /full/path/to/03_pass2_merged.sh"
@@ -66,6 +71,7 @@ How the imputation input is used: [docs/IMPUTATION.md](docs/IMPUTATION.md).
    shown above.) Step 00 only needs the config, so it can also be submitted directly with
    `--export=ALL,QC_CONFIG=/path/to/config.sh`. To use a config that is not next to the scripts, set `QC_CONFIG=/path/to/config.sh`.
    Step 05 only prepares a folder; the imputation job it writes (`submit.sh`) is submitted from inside that folder.
+   Step 06 runs as a Slurm array of 22 chromosome jobs followed by one merge job; the exact `sbatch` lines are in the header of the script.
    Step 01 can also be run section by section with `submit_section.sh`.
 4. **Do the manual part after step 02** (below). Nothing continues automatically past it.
 5. **Check every step** before starting the next: the log, the sample and variant counts, the plots.
@@ -102,7 +108,7 @@ created by any script here; `04_pca.sh` expects it in `PCAREF`.
 ```
 config.sh                    template config (edit, replace CHANGE_ME)
 config.llnext_nibbler.sh     the values used for LL-NEXT batch 3 on the UMCG cluster
-00a..05 *.sh                 the steps
+00a..06 *.sh                 the steps
 stage_reference.sh           one-off staging of the earlier batches
 submit_section.sh            run one section of step 01 as its own job
 scripts/                     R helpers called by the steps

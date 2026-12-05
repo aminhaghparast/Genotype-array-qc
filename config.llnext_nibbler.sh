@@ -67,6 +67,19 @@ IMPUTE_COHORT_NAME="llnext.hg38"
 IMPUTE_JOB_NAME="ImputeBatch123"
 IMPUTE_GENOME_BUILD="GRCh37"
 
+# ---- step 06: post-imputation filtering (variants only, no sample is removed) -----------------
+# Recipe of the earlier imputed batches. These names start with PIQC_ on purpose: the QC thresholds above
+# (for example HWE_P) must not leak into this step.
+PIQC_IN="${IMPUTE_WORK}/output/postimpute"                  # imputation output: chr1..22.dose.vcf.gz
+PIQC_OUT="${IMPUTE_WORK}/postimpute_filtered"
+PIQC_PEDIGREE="${IMPUTE_WORK}/input/pedigree_info.no_fid.txt"   # written by step 05 (family ID 0)
+PIQC_PREFIX="${IMPUTE_COHORT_NAME}.imputed.filtered"        # name of the final PLINK set
+PIQC_R2_MIN=0.4          # imputation quality (Minimac R2)
+PIQC_MAF_MIN=0.05
+PIQC_HWE_P=1e-4          # founders; the pedigree is added after the filtering, so all samples count as founders
+PIQC_GENO_MAX=0.05       # missing genotypes per variant
+PIQC_MEMORY_MB=12000     # plink2 memory; keep it below the --mem of the job
+
 # ---- KING (no module on the cluster any more; KING 2.3.2 downloaded from kingrelatedness.com/Linux-king.tar.gz, binary md5 a858e354e15241eb83400a15c0986fed) ----
 KING_BIN="${TOOLS_DIR}/king_dl/king"
 

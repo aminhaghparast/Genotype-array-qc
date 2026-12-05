@@ -40,5 +40,10 @@ After the decisions above were revised (6 removed instead of 10), step 03 was ru
 
 After the fixes, the pedigree "errors" that KING still reports for batch 3 are repeat copies of a parent (parent–offspring) and siblings whose parents are not genotyped; both are expected.
 
+## PCA, imputation and post-imputation filtering (all three batches)
+- PCA of the final 1,535 samples against 1000 Genomes: no batch shift in the first five PCs (batch 1+2 versus batch 3 means agree to the third decimal), 29 samples flagged as non-European, no European outliers. The flags are the same as in the earlier run on the 1,531-sample set. Nothing was removed.
+- Imputation (eQTLGenImpute, GRCh37 array input, GRCh38 output, 1000G 30x panel): all 22 chromosomes, 1,535 samples; chr22 alone has 778,792 variants in the imputed VCF. Its QC report is close to the earlier batch 1+2 run (see [IMPUTATION.md](IMPUTATION.md)).
+- Step 06 with R2 > 0.4, MAF > 0.05, HWE 1e-4 and missingness 5%: **1,535 samples and 7,265,341 variants** (7,271,984 when the HWE threshold was applied by mistake as 1e-6). Parents and sex were added from the pedigree for all 1,535 samples with no differences against it.
+
 ## Reproducibility
 Heterozygosity of the 6 re-genotyped people is identical to 4 decimals between the old pipeline and IAAP + gtc2vcf; KING duplicate/MZ kinship is 0.50.

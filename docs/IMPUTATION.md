@@ -35,4 +35,8 @@ Settle the sample list before submitting. A genotype that is doubtful but belong
 
 ## After imputation
 
-Post-imputation QC and the alignment with the GLIMPSE genotypes (same build, allele and strand harmonization, INFO and MAF filters) are not part of this repository yet.
+1. Read the pipeline's own report (`output/Report_ImputationQc.html`). It compares the allele frequencies of the imputed data with the reference panel. In the LL-NEXT run it counted about 10.5 million compared variants (MAF > 0.01), a correlation of 0.993 with the European reference frequencies and 22 "very suspicious" variants (R2 > 0.4, frequency above 0.8 against below 0.2 in the reference or the reverse), which matched the report of the earlier batch 1+2 run (21).
+2. Filter the variants with step 06 ([QC_STEPS.md](QC_STEPS.md)). The imputed VCFs hold dosage (`DS`), genotype (`GT`) and posterior (`GP`) fields and `R2` in the INFO column (`ER2` only for typed variants).
+3. The alignment with the GLIMPSE genotypes (same build, allele and strand harmonization, INFO and MAF filters) is not part of this repository yet.
+
+If the run stops at the very end in the report step (`compare_MAF`) because the container cannot read the report template, check whether the pipeline folder is a link into another user's folder. In the LL-NEXT run the imputation itself had finished; making a real copy of the pipeline folder in the run folder and re-submitting with `-resume` ran only the report step.
